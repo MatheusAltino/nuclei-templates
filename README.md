@@ -42,11 +42,13 @@ nuclei -t http/ -l targets.txt
 
 | CVE | Classificação | Notas |
 |-----|---------------|-------|
-| CVE-2026-133968 | FULL_VALIDATION | Traversal write + read-back PoC |
+| CVE-2026-133968 | FULL_VALIDATION | Traversal write + read-back PoC com marker |
+| CVE-2026-106125 | FULL_VALIDATION | Unauth RCE via md5 callback (hash conhecido) |
 | CVE-2026-126752 | FULL_VALIDATION | Unauth RCE via DAG API + interactsh |
 | CVE-2026-126755 | FULL_VALIDATION | (conforme revisão anterior) |
-| CVE-2026-106125 | FULL_VALIDATION | md5 callback via unauth AJAX |
-| CVE-2026-133469 | PARTIAL_POC | Empty-object cookie auth bypass check |
+| CVE-2026-144233 | PARTIAL_POC | Tenta mintar JWT via OAuth2 proxy e valida access_token |
+| CVE-2026-145025 | PARTIAL_POC | Password reset poisoning — verifica aceite do payload |
+| CVE-2026-133469 | PARTIAL_POC | Auth bypass via cookie authenticationToken=j:{} |
 | CVE-2026-61500 | PARTIAL_POC | HFS PRNG leak indicators |
 | CVE-2026-59310 | PARTIAL_POC | vCenter fingerprint + syslog probe |
 | CVE-2026-133323 | PARTIAL_POC | Version + AWV exposure |
@@ -55,8 +57,8 @@ nuclei -t http/ -l targets.txt
 | CVE-2026-118207 | VERSION_FINGERPRINT | Exchange version/build |
 | CVE-2026-126259 | VERSION_FINGERPRINT | FortiOS version range |
 | CVE-2026-76466 | VERSION_FINGERPRINT | Expressway version |
-| CVE-2026-126253 | EXPOSURE_ONLY | Apenas detecta login FortiGate — recomendado reescrever |
-| Demais | VERSION_FINGERPRINT / PARTIAL | Revisar individualmente |
+| CVE-2026-126253 | EXPOSURE_ONLY | Apenas detecta login FortiGate — issue aberta para reescrita |
+| Demais | VERSION_FINGERPRINT | Revisar individualmente conforme necessidade |
 
 **Legenda**
 - **FULL_VALIDATION**: Confirma a vulnerabilidade com evidência forte (ex: marker write/read, OOB, hash conhecido).
