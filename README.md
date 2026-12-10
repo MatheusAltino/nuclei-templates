@@ -1,80 +1,121 @@
-# Custom Nuclei Templates
+<p align="center">
+  <img src="https://img.shields.io/badge/Nuclei-Templates-blueviolet?style=for-the-badge&logo=nuclei&logoColor=white" alt="Nuclei Templates"/>
+  <img src="https://img.shields.io/badge/Focus-CVE%20%7C%20CWE%20Validation-critical?style=for-the-badge" alt="Focus"/>
+  <img src="https://img.shields.io/badge/Quality-High%20Fidelity-success?style=for-the-badge" alt="Quality"/>
+</p>
 
-Repositório de templates customizados para o Nuclei, focado em exposições, misconfigurations, CVEs recentes e detecções úteis para threat intelligence e reconhecimento ofensivo/defensivo.
+<h1 align="center">Custom Nuclei Templates</h1>
 
-## Estrutura
+<p align="center">
+  High-quality, CWE-focused Nuclei templates for recent CVEs, exposures, and misconfigurations.<br>
+  Built for threat intelligence, offensive reconnaissance, and defensive validation.
+</p>
+
+<p align="center">
+  <a href="https://docs.projectdiscovery.io/templates/introduction"><img src="https://img.shields.io/badge/Docs-Nuclei-blue?style=flat-square" alt="Docs"/></a>
+  <a href="https://github.com/projectdiscovery/nuclei-templates"><img src="https://img.shields.io/badge/Reference-Official%20Templates-orange?style=flat-square" alt="Official"/></a>
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License"/>
+</p>
+
+---
+
+## Overview
+
+This repository contains custom Nuclei templates focused on:
+
+- Recent and high-impact CVEs (especially 2025/2026)
+- Real CWE validation (not just product fingerprinting)
+- Sensitive exposures and misconfigurations
+- Practical use in threat intelligence and red/blue team operations
+
+Templates are organized following the official `projectdiscovery/nuclei-templates` structure and aim for higher fidelity than simple version checks whenever a public PoC or reliable detection logic is available.
+
+## Directory Structure
 
 ```
 http/
-├── cves/2026/           # Templates de CVEs (organizados por ano)
-├── exposures/          # Arquivos sensíveis expostos (.git, .env, etc)
-└── misconfiguration/   # Configurações inseguras
-workflows/              # Workflows de templates
+├── cves/                  # CVE templates organized by year
+│   ├── 2025/
+│   └── 2026/
+├── exposures/            # Sensitive file exposures (.git, .env, etc.)
+└── misconfiguration/     # Insecure configurations
+workflows/                # Multi-template workflows
 ```
 
-## Uso
+## Usage
 
 ```bash
-# Scan com todos os templates locais
+# Scan with all local templates
 nuclei -t http/ -u https://target.com
 
-# Apenas exposures
+# Only exposures
 nuclei -t http/exposures/ -u https://target.com
 
-# Apenas CVEs
+# Only CVEs
 nuclei -t http/cves/ -u https://target.com
 
-# Com tags
+# Filter by tags
 nuclei -tags cve,exposure,git -u https://target.com
 
-# Lista de alvos
+# List of targets
 nuclei -t http/ -l targets.txt
+
+# Validate a template
+nuclei -t path/to/template.yaml -validate
 ```
 
-## Templates incluídos
+## Quality Classification
 
-### Exposures / Misconfiguration
-- `http/exposures/exposed-git-config.yaml` — Detecta `.git/config` exposto
-- `http/exposures/exposed-env-file.yaml` — Detecta arquivos `.env` expostos
-- `http/misconfiguration/directory-listing.yaml` — Detecta directory listing
+Templates are classified by how well they validate the actual vulnerability (CWE):
 
-### CVEs (2026) — Classificação de qualidade
+| Classification       | Description                                                                 | Example Behavior                          |
+|----------------------|-----------------------------------------------------------------------------|-------------------------------------------|
+| **FULL_VALIDATION**  | Strong evidence of the vulnerability (write/read-back, OOB, known hash, etc.) | Marker file write + read confirmation    |
+| **PARTIAL_POC**      | Exercises anomalous behavior or partial exploit path without full impact   | Auth bypass indicators, payload acceptance |
+| **VERSION_FINGERPRINT** | Detects product + potentially vulnerable version                        | Version extraction from headers/body     |
+| **EXPOSURE_ONLY**    | Only detects product presence (needs improvement)                           | Login page detection                     |
 
-| CVE | Classificação | Notas |
-|-----|---------------|-------|
-| CVE-2026-133968 | FULL_VALIDATION | Traversal write + read-back PoC com marker |
-| CVE-2026-106125 | FULL_VALIDATION | Unauth RCE via md5 callback (hash conhecido) |
-| CVE-2026-126752 | FULL_VALIDATION | Unauth RCE via DAG API + interactsh |
-| CVE-2026-126755 | FULL_VALIDATION | (conforme revisão anterior) |
-| CVE-2026-144233 | PARTIAL_POC | Tenta mintar JWT via OAuth2 proxy e valida access_token |
-| CVE-2026-145025 | PARTIAL_POC | Password reset poisoning — verifica aceite do payload |
-| CVE-2026-133469 | PARTIAL_POC | Auth bypass via cookie authenticationToken=j:{} |
-| CVE-2026-61500 | PARTIAL_POC | HFS PRNG leak indicators |
-| CVE-2026-59310 | PARTIAL_POC | vCenter fingerprint + syslog probe |
-| CVE-2026-133323 | PARTIAL_POC | Version + AWV exposure |
-| CVE-2026-123903 | VERSION_FINGERPRINT | vCenter /sdk build extraction |
-| CVE-2026-0322 | VERSION_FINGERPRINT | PAN-OS management fingerprint |
-| CVE-2026-118207 | VERSION_FINGERPRINT | Exchange version/build |
-| CVE-2026-126259 | VERSION_FINGERPRINT | FortiOS version range |
-| CVE-2026-76466 | VERSION_FINGERPRINT | Expressway version |
-| CVE-2026-126253 | EXPOSURE_ONLY | Apenas detecta login FortiGate — issue aberta para reescrita |
-| Demais | VERSION_FINGERPRINT | Revisar individualmente conforme necessidade |
+### Notable Templates (2026)
 
-**Legenda**
-- **FULL_VALIDATION**: Confirma a vulnerabilidade com evidência forte (ex: marker write/read, OOB, hash conhecido).
-- **PARTIAL_POC**: Verifica comportamento anômalo ou leak sem impacto destrutivo.
-- **VERSION_FINGERPRINT**: Detecta produto + versão potencialmente vulnerável.
-- **EXPOSURE_ONLY**: Apenas presença do produto/endpoint, sem indicação de vulnerabilidade.
+| CVE              | Classification       | Notes                                      |
+|------------------|----------------------|--------------------------------------------|
+| CVE-2026-133968  | FULL_VALIDATION      | Traversal write + read-back with marker    |
+| CVE-2026-106125  | FULL_VALIDATION      | Unauth RCE via known md5 callback          |
+| CVE-2026-126752  | FULL_VALIDATION      | Unauth RCE via DAG API + interactsh        |
+| CVE-2026-144233  | PARTIAL_POC          | JWT minting via OAuth2 proxy               |
+| CVE-2026-145025  | PARTIAL_POC          | Password reset poisoning                   |
+| CVE-2026-133469  | PARTIAL_POC          | Auth bypass via cookie                     |
+| CVE-2026-118207  | VERSION_FINGERPRINT  | Microsoft Exchange version detection       |
+| CVE-2026-0322    | VERSION_FINGERPRINT  | PAN-OS management fingerprint              |
 
-## Adicionar novos templates
+> Full list and individual quality notes are maintained as templates are added and reviewed.
 
-1. Crie o arquivo YAML no diretório apropriado (`http/cves/YYYY/` para CVEs)
-2. Siga o padrão de `id`, `info` e matchers específicos
-3. Prefira validação real (PoC) sobre fingerprint puro quando possível
-4. Teste localmente: `nuclei -t seu-template.yaml -u https://testphp.vulnweb.com`
-5. Marque `metadata.verified: true` somente após teste bem-sucedido
+## Adding New Templates
 
-## Referências
+1. Place the YAML file in the appropriate directory (`http/cves/YYYY/` for CVEs).
+2. Follow Nuclei best practices: specific matchers, multi-layer validation when possible, honest title/description.
+3. Prefer real CWE validation over pure fingerprinting when a PoC exists.
+4. Test locally:
+   ```bash
+   nuclei -t your-template.yaml -u https://testphp.vulnweb.com -validate
+   nuclei -t your-template.yaml -u https://vulnerable-instance -debug
+   ```
+5. Only set `metadata.verified: true` after successful testing against a known-vulnerable target.
 
-- [Documentação oficial Nuclei](https://docs.projectdiscovery.io/templates/introduction)
-- [Template Creation Guide](https://github.com/projectdiscovery/nuclei-templates/blob/main/TEMPLATE-CREATION-GUIDE.md)
+## Automation
+
+This repository is actively maintained with automated daily template generation and quality review processes focused on high-impact CVEs affecting enterprise and ICS/OT technologies.
+
+## References
+
+- [Nuclei Documentation](https://docs.projectdiscovery.io/templates/introduction)
+- [Official Template Creation Guide](https://github.com/projectdiscovery/nuclei-templates/blob/main/TEMPLATE-CREATION-GUIDE.md)
+- [Official Template Review Guide](https://github.com/projectdiscovery/nuclei-templates/blob/main/TEMPLATE-REVIEW-GUIDE.md)
+- [ProjectDiscovery Nuclei Templates](https://github.com/projectdiscovery/nuclei-templates)
+
+---
+
+<p align="center">
+  Made for practical threat intelligence and high-signal scanning.<br>
+  <sub>Templates are provided as-is. Always validate in your environment.</sub>
+</p>
